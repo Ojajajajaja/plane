@@ -9,6 +9,7 @@ from django.db.models import (
     Exists,
     F,
     Func,
+    Max,
     OuterRef,
     Q,
     Subquery,
@@ -27,6 +28,7 @@ from plane.app.permissions import allow_permission, ROLE
 from plane.app.serializers import IssueViewSerializer, ViewIssueListSerializer
 from plane.db.models import (
     Issue,
+    IssueActivity,
     FileAsset,
     IssueLink,
     IssueView,
@@ -188,6 +190,13 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))
                 .values("count")
+            )
+            .annotate(
+                latest_activity_at=IssueActivity.objects.filter(issue=OuterRef("id"))
+                .order_by()
+                .values("issue")
+                .annotate(max_at=Max("created_at"))
+                .values("max_at")
             )
             .prefetch_related(
                 Prefetch(

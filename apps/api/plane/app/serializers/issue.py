@@ -733,6 +733,7 @@ class IssueStateSerializer(DynamicBaseSerializer):
     sub_issues_count = serializers.IntegerField(read_only=True)
     attachment_count = serializers.IntegerField(read_only=True)
     link_count = serializers.IntegerField(read_only=True)
+    latest_activity_at = serializers.DateTimeField(read_only=True)
 
     class Meta:
         model = Issue
@@ -770,6 +771,7 @@ class IssueSerializer(DynamicBaseSerializer):
     sub_issues_count = serializers.IntegerField(read_only=True)
     attachment_count = serializers.IntegerField(read_only=True)
     link_count = serializers.IntegerField(read_only=True)
+    latest_activity_at = serializers.DateTimeField(read_only=True)
 
     class Meta:
         model = Issue
@@ -791,6 +793,7 @@ class IssueSerializer(DynamicBaseSerializer):
             "label_ids",
             "assignee_ids",
             "sub_issues_count",
+            "latest_activity_at",
             "created_at",
             "updated_at",
             "created_by",
@@ -857,6 +860,7 @@ class IssueListDetailSerializer(serializers.Serializer):
             "sub_issues_count": instance.sub_issues_count,
             "attachment_count": instance.attachment_count,
             "link_count": instance.link_count,
+            "latest_activity_at": getattr(instance, "latest_activity_at", None),
         }
 
         # Handle expanded fields only when requested - using direct field access

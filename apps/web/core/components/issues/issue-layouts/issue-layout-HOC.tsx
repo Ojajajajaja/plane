@@ -16,6 +16,8 @@ import { SpreadsheetLayoutLoader } from "@/components/ui/loader/layouts/spreadsh
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
+// store
+import { newIssuesStore } from "@/store/issue/new-issues.store";
 // local imports
 import { IssueLayoutEmptyState } from "./empty-states";
 
@@ -50,7 +52,7 @@ export const IssueLayoutHOC = observer(function IssueLayoutHOC(props: Props) {
 
   const issueCount = issues.getGroupIssueCount(undefined, undefined, false);
 
-  if (issues?.getIssueLoader() === "init-loader" || issueCount === undefined) {
+  if (issues?.getIssueLoader() === "init-loader" || issueCount === undefined || newIssuesStore.isRefreshing) {
     return <ActiveLoader layout={layout} />;
   }
 

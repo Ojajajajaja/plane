@@ -38,6 +38,8 @@ import {
   LayoutSelection,
   MobileLayoutSelection,
 } from "@/components/issues/issue-layouts/filters";
+import { HighlightFilterMenu } from "@/components/issues/highlight-filter-menu";
+import { RefreshIssuesButton } from "@/components/issues/refresh-issues-button";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -63,7 +65,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
   // store hooks
   const {
     issuesFilter: { issueFilters, updateFilters },
-    issues: { getGroupIssueCount },
+    issues: { getGroupIssueCount, fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.CYCLE);
   const { currentProjectCycleIds, getCycleById } = useCycle();
   const { toggleCreateIssueModal } = useCommandPalette();
@@ -75,7 +77,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
 
   const { setValue, storedValue } = useLocalStorage("cycle_sidebar_collapsed", false);
 
-  const isSidebarCollapsed = storedValue ? (storedValue === true ? true : false) : false;
+  const isSidebarCollapsed = storedValue === true;
   const toggleSidebar = () => {
     setValue(!isSidebarCollapsed);
   };
@@ -239,6 +241,22 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     <ChartNoAxesColumn className="size-3.5" />
                   </span>
                 </Button>
+                {!isCompletedCycle && workspaceSlug && projectId && cycleId && (
+                  <>
+                    <RefreshIssuesButton
+                      storeType={EIssuesStoreType.CYCLE}
+                      refetch={() =>
+                        fetchIssuesWithExistingPagination(
+                          workspaceSlug.toString(),
+                          projectId.toString(),
+                          "mutation",
+                          cycleId.toString()
+                        )
+                      }
+                    />
+                    <HighlightFilterMenu />
+                  </>
+                )}
                 {!isCompletedCycle && (
                   <Button
                     variant="primary"

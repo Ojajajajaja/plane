@@ -34,6 +34,8 @@ import {
   LayoutSelection,
   MobileLayoutSelection,
 } from "@/components/issues/issue-layouts/filters";
+import { HighlightFilterMenu } from "@/components/issues/highlight-filter-menu";
+import { RefreshIssuesButton } from "@/components/issues/refresh-issues-button";
 import { ModuleQuickActions } from "@/components/modules";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
@@ -64,7 +66,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
   // store hooks
   const {
     issuesFilter: { issueFilters },
-    issues: { getGroupIssueCount },
+    issues: { getGroupIssueCount, fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.MODULE);
   const { updateFilters } = useIssuesActions(EIssuesStoreType.MODULE);
   const { projectModuleIds, getModuleById } = useModule();
@@ -74,7 +76,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
   // local storage
   const { setValue, storedValue } = useLocalStorage("module_sidebar_collapsed", "false");
   // derived values
-  const isSidebarCollapsed = storedValue ? (storedValue === "true" ? true : false) : false;
+  const isSidebarCollapsed = storedValue === "true";
   const activeLayout = issueFilters?.displayFilters?.layout;
   const moduleDetails = moduleId ? getModuleById(moduleId) : undefined;
   const canUserCreateIssue = allowPermissions(
@@ -234,6 +236,22 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
                   <ChartNoAxesColumn className="size-3.5" />
                 </span>
               </Button>
+              {workspaceSlug && projectId && moduleId && (
+                <>
+                  <RefreshIssuesButton
+                    storeType={EIssuesStoreType.MODULE}
+                    refetch={() =>
+                      fetchIssuesWithExistingPagination(
+                        workspaceSlug.toString(),
+                        projectId.toString(),
+                        "mutation",
+                        moduleId.toString()
+                      )
+                    }
+                  />
+                  <HighlightFilterMenu />
+                </>
+              )}
               <Button
                 variant="primary"
                 size="lg"

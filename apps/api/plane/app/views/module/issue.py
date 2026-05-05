@@ -6,7 +6,7 @@
 import copy
 import json
 
-from django.db.models import F, Func, OuterRef, Q, Subquery
+from django.db.models import F, Func, Max, OuterRef, Q, Subquery
 
 # Django Imports
 from django.utils import timezone
@@ -22,6 +22,7 @@ from plane.app.serializers import ModuleIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
     Issue,
+    IssueActivity,
     FileAsset,
     IssueLink,
     ModuleIssue,
@@ -77,6 +78,13 @@ class ModuleIssueViewSet(BaseViewSet):
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))
                 .values("count")
+            )
+            .annotate(
+                latest_activity_at=IssueActivity.objects.filter(issue=OuterRef("id"))
+                .order_by()
+                .values("issue")
+                .annotate(max_at=Max("created_at"))
+                .values("max_at")
             )
             .prefetch_related("assignees", "labels", "issue_module__module")
         )

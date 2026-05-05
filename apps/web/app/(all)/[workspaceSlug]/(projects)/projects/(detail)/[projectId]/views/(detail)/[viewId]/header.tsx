@@ -26,6 +26,8 @@ import { Breadcrumbs, Header, BreadcrumbNavigationSearchDropdown } from "@plane/
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { SwitcherIcon, SwitcherLabel } from "@/components/common/switcher-label";
 import { DisplayFiltersSelection, FiltersDropdown, LayoutSelection } from "@/components/issues/issue-layouts/filters";
+import { HighlightFilterMenu } from "@/components/issues/highlight-filter-menu";
+import { RefreshIssuesButton } from "@/components/issues/refresh-issues-button";
 import { ViewQuickActions } from "@/components/views/quick-actions";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
@@ -48,6 +50,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
   // store hooks
   const {
     issuesFilter: { issueFilters, updateFilters },
+    issues: { fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.PROJECT_VIEW);
   const { toggleCreateIssueModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
@@ -196,6 +199,17 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
             </FiltersDropdown>
           )}
         </>
+        {workspaceSlug && projectId && viewId && (
+          <>
+            <RefreshIssuesButton
+              storeType={EIssuesStoreType.PROJECT_VIEW}
+              refetch={() =>
+                fetchIssuesWithExistingPagination(workspaceSlug.toString(), projectId.toString(), viewId, "mutation")
+              }
+            />
+            <HighlightFilterMenu />
+          </>
+        )}
         {canUserCreateIssue && (
           <Button
             variant="primary"

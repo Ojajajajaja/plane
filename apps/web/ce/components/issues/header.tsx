@@ -27,6 +27,8 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { CountChip } from "@/components/common/count-chip";
 // constants
 import { HeaderFilters } from "@/components/issues/filters";
+import { HighlightFilterMenu } from "@/components/issues/highlight-filter-menu";
+import { RefreshIssuesButton } from "@/components/issues/refresh-issues-button";
 // helpers
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -44,7 +46,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
   const { workspaceSlug, projectId } = useParams();
   // store hooks
   const {
-    issues: { getGroupIssueCount },
+    issues: { getGroupIssueCount, fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.PROJECT);
   // i18n
   const { t } = useTranslation();
@@ -116,6 +118,17 @@ export const IssuesHeader = observer(function IssuesHeader() {
             canUserCreateIssue={canUserCreateIssue}
           />
         </div>
+        {workspaceSlug && projectId && (
+          <>
+            <RefreshIssuesButton
+              storeType={EIssuesStoreType.PROJECT}
+              refetch={() =>
+                fetchIssuesWithExistingPagination(workspaceSlug.toString(), projectId.toString(), "mutation")
+              }
+            />
+            <HighlightFilterMenu />
+          </>
+        )}
         {canUserCreateIssue && (
           <Button
             variant="primary"

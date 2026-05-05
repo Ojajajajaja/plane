@@ -15,6 +15,7 @@ from django.db.models import (
     Exists,
     F,
     Func,
+    Max,
     OuterRef,
     Prefetch,
     Q,
@@ -49,6 +50,7 @@ from plane.db.models import (
     FileAsset,
     IntakeIssue,
     Issue,
+    IssueActivity,
     IssueAssignee,
     IssueLabel,
     IssueLink,
@@ -243,6 +245,19 @@ class IssueViewSet(BaseViewSet):
                     .values("parent")
                     .annotate(count=Count("id"))
                     .values("count")
+                )
+            )
+            .annotate(
+                # Latest user-meaningful activity timestamp for this issue —
+                # comments, status changes, label edits, etc. Distinct from
+                # `updated_at` which is `auto_now=True` and bumped by any save
+                # (including framework side-effects unrelated to user intent).
+                # Used as the source of truth for the highlight-filter.
+                latest_activity_at=Subquery(
+                    IssueActivity.objects.filter(issue=OuterRef("id"))
+                    .values("issue")
+                    .annotate(max_at=Max("created_at"))
+                    .values("max_at")
                 )
             )
         )
@@ -514,6 +529,14 @@ class IssueViewSet(BaseViewSet):
                     .values("parent")
                     .annotate(count=Count("id"))
                     .values("count")
+                )
+            )
+            .annotate(
+                latest_activity_at=Subquery(
+                    IssueActivity.objects.filter(issue=OuterRef("id"))
+                    .values("issue")
+                    .annotate(max_at=Max("created_at"))
+                    .values("max_at")
                 )
             )
             .annotate(

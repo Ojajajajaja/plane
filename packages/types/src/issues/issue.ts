@@ -77,6 +77,9 @@ export type TBaseIssue = {
   is_draft: boolean;
   is_epic?: boolean;
   is_intake?: boolean;
+
+  /** Latest user-meaningful activity timestamp on this issue (server-annotated, max of IssueActivity.created_at). */
+  latest_activity_at?: string | null;
 };
 
 type IssueRelation = {
